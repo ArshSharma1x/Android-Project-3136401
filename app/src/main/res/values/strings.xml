@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">Snow Rush</string>
+
+    <!-- Screen titles -->
+    <string name="title_home">Home Screen</string>
+    <string name="title_game">Game Screen</string>
+    <string name="title_results">Results Screen</string>
+    <string name="title_high_scores">High Scores</string>
+    <string name="title_settings">Settings Screen</string>
+    <string name="title_how_to_play">How to Play</string>
 </resources>
