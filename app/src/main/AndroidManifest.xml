@@ -23,6 +23,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- every other screen has to be declared here so we can open it with an intent -->
+        <activity android:name=".GameActivity" android:exported="false" />
+        <activity android:name=".ResultsActivity" android:exported="false" />
+        <activity android:name=".HighScoresActivity" android:exported="false" />
+        <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".HowToPlayActivity" android:exported="false" />
     </application>
 
 </manifest>
