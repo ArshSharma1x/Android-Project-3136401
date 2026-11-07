@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,12 +19,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.snowrush.ui.theme.SnowRushTheme
 
-// Game screen - the game will be drawn here later on
+// Game screen - the slope, trees and rider get drawn here
 class GameActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +46,15 @@ class GameActivity : ComponentActivity() {
 fun GameScreen() {
     val context = LocalContext.current
 
+    // where each tree is, as a fraction of the canvas (0 to 1) so it fits any phone size
+    // x goes across the screen and y goes down it
+    val trees = listOf(
+        Offset(0.2f, 0.15f),
+        Offset(0.75f, 0.3f),
+        Offset(0.35f, 0.5f),
+        Offset(0.8f, 0.65f)
+    )
+
     // same layout as the home screen, title goes in the top bar
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -52,8 +66,6 @@ fun GameScreen() {
             modifier = Modifier.fillMaxSize().padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(20.dp))
-
             // temporary button to act like the player crashed
             Button(onClick = {
                 val intent = Intent(context, ResultsActivity::class.java)
@@ -62,6 +74,50 @@ fun GameScreen() {
                 (context as Activity).finish()
             }) {
                 Text(stringResource(R.string.button_end_run))
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // the game itself is drawn on this canvas, it fills the rest of the screen
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                // draw every tree
+                for (tree in trees) {
+                    // turn the fractions into real pixel positions on the canvas
+                    val x = tree.x * size.width
+                    val y = tree.y * size.height
+
+                    // brown trunk under the leaves
+                    drawRect(
+                        color = Color(0xFF795548),
+                        topLeft = Offset(x - 8f, y + 50f),
+                        size = Size(16f, 30f)
+                    )
+
+                    // green triangle for the leaves, made with a path
+                    val leaves = Path()
+                    leaves.moveTo(x, y - 50f)        // top point
+                    leaves.lineTo(x - 45f, y + 50f)  // bottom left
+                    leaves.lineTo(x + 45f, y + 50f)  // bottom right
+                    leaves.close()
+                    drawPath(path = leaves, color = Color(0xFF2E7D32))
+                }
+
+                // the rider sits in the middle near the bottom of the canvas
+                val riderX = size.width / 2
+                val riderY = size.height * 0.85f
+
+                // blue snowboard under the rider
+                drawRect(
+                    color = Color.Blue,
+                    topLeft = Offset(riderX - 45f, riderY + 30f),
+                    size = Size(90f, 14f)
+                )
+
+                // the rider is just a circle for now
+                drawCircle(
+                    color = Color.Black,
+                    radius = 30f,
+                    center = Offset(riderX, riderY)
+                )
             }
         }
     }
