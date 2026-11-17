@@ -17,8 +17,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -27,6 +31,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.snowrush.ui.theme.SnowRushTheme
+import kotlinx.coroutines.delay
+import kotlin.random.Random
 
 // Game screen - the slope, trees and rider get drawn here
 class GameActivity : ComponentActivity() {
@@ -48,12 +54,50 @@ fun GameScreen() {
 
     // where each tree is, as a fraction of the canvas (0 to 1) so it fits any phone size
     // x goes across the screen and y goes down it
-    val trees = listOf(
-        Offset(0.2f, 0.15f),
-        Offset(0.75f, 0.3f),
-        Offset(0.35f, 0.5f),
-        Offset(0.8f, 0.65f)
-    )
+    // they're kept in state so the canvas redraws every time they move
+    val trees = remember {
+        mutableStateOf(
+            listOf(
+                Offset(0.2f, 0.15f),
+                Offset(0.75f, 0.3f),
+                Offset(0.35f, 0.5f),
+                Offset(0.8f, 0.65f)
+            )
+        )
+    }
+
+    // how far down the slope we've gone, in metres
+    val distance = remember { mutableStateOf(0f) }
+
+    // score is 1 point per metre for now
+    val score = distance.value.toInt()
+
+    // game loop - runs about 60 times a second while this screen is open
+    // LaunchedEffect lets us run a loop with delay() inside a composable
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(16)
+
+            // move every tree up a little so it looks like the rider is going downhill
+            val newTrees = mutableListOf<Offset>()
+            for (tree in trees.value) {
+                var x = tree.x
+                var y = tree.y - 0.005f
+
+                // once a tree goes off the top, bring it back in at the bottom
+                // at a random spot across the slope
+                if (y < -0.1f) {
+                    y = 1.1f
+                    x = Random.nextFloat() * 0.8f + 0.1f
+                }
+                newTrees.add(Offset(x, y))
+            }
+            trees.value = newTrees
+
+            // each frame counts as 0.1 metres travelled
+            distance.value = distance.value + 0.1f
+        }
+    }
 
     // same layout as the home screen, title goes in the top bar
     Scaffold(
@@ -77,10 +121,14 @@ fun GameScreen() {
             }
             Spacer(modifier = Modifier.height(10.dp))
 
-            // the game itself is drawn on this canvas, it fills the rest of the screen
-            Canvas(modifier = Modifier.fillMaxSize()) {
+            // score and distance shown above the game
+            Text(stringResource(R.string.hud_score_distance, score, distance.value.toInt()))
+
+            // the game itself is drawn on this canvas like advised, it fills the rest of the screen
+            // clipToBounds stops trees being drawn over the score when they go off the top
+            Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
                 // draw every tree
-                for (tree in trees) {
+                for (tree in trees.value) {
                     // turn the fractions into real pixel positions on the canvas
                     val x = tree.x * size.width
                     val y = tree.y * size.height
@@ -112,7 +160,7 @@ fun GameScreen() {
                     size = Size(90f, 14f)
                 )
 
-                // the rider is just a circle for now
+                // the rider is just a circle for now, probably will be in the final iteration too
                 drawCircle(
                     color = Color.Black,
                     radius = 30f,
