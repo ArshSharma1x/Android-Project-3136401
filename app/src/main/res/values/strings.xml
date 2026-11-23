@@ -17,4 +17,7 @@
     <string name="button_end_run">End Run</string>
     <string name="button_play_again">Play Again</string>
     <string name="button_back_to_menu">Back to Menu</string>
+
+    <!-- Game and results screens -->
+    <string name="score">Score: %1$d</string>
 </resources>

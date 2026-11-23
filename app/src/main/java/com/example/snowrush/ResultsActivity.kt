@@ -27,9 +27,14 @@ import com.example.snowrush.ui.theme.SnowRushTheme
 class ResultsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // get the score the game screen sent over
+        // 0 is used if nothing was sent
+        val score = intent.getIntExtra("score", 0)
+
         setContent {
             SnowRushTheme {
-                ResultsScreen()
+                ResultsScreen(score)
             }
         }
     }
@@ -38,7 +43,7 @@ class ResultsActivity : ComponentActivity() {
 // opt in is needed for TopAppBar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ResultsScreen() {
+fun ResultsScreen(score: Int) {
     val context = LocalContext.current
 
     // same layout as the home screen, title goes in the top bar
@@ -52,6 +57,10 @@ fun ResultsScreen() {
             modifier = Modifier.fillMaxSize().padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // how the run went
+            Text(stringResource(R.string.score, score))
             Spacer(modifier = Modifier.height(20.dp))
 
             // button to start a new run
