@@ -2,10 +2,18 @@ package com.example.snowrush.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// colours taken from the Figma design
+val SnowBlue = Color(0xFF1E88E5)      // buttons and highlights
+val Navy = Color(0xFF1B2A41)          // text and the rider
+val IceBackground = Color(0xFFF4F9FF) // light background behind every screen
+val LightIce = Color(0xFFDCE8F5)      // mountains, slider track and the difficulty row
+val Snow = Color(0xFFFFFFFF)          // the slope in the game
+val TreeGreen = Color(0xFF2E7D32)
+val TrunkBrown = Color(0xFF795548)
+val DangerRed = Color(0xFFE53935)     // clear high scores button text
+val LightRed = Color(0xFFFDECEA)      // clear high scores button background
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+// lighter versions for dark mode so they still stand out on navy
+val SnowBlueDark = Color(0xFF64B5F6)
+val NavyDark = Color(0xFF0F1A2B)
+val NavySurface = Color(0xFF22324B)
