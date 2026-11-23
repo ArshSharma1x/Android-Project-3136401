@@ -130,6 +130,9 @@ fun GameScreen() {
             if (crashed && width > 0f) {
                 // same as pressing End Run - go to the results and close the game
                 val intent = Intent(context, ResultsActivity::class.java)
+                // send the score over to the results screen
+                // distance.value is used here because the score val above doesn't update inside the loop
+                intent.putExtra("score", distance.value.toInt())
                 context.startActivity(intent)
                 (context as Activity).finish()
                 // stop the game loop
@@ -152,6 +155,8 @@ fun GameScreen() {
             // temporary button to act like the player crashed
             Button(onClick = {
                 val intent = Intent(context, ResultsActivity::class.java)
+                // send the score over to the results screen
+                intent.putExtra("score", score)
                 context.startActivity(intent)
                 // close this screen so back goes to the menu not the game
                 (context as Activity).finish()
@@ -160,8 +165,8 @@ fun GameScreen() {
             }
             Spacer(modifier = Modifier.height(10.dp))
 
-            // score and distance shown above the game
-            Text(stringResource(R.string.hud_score_distance, score, distance.value.toInt()))
+            // score shown above the game
+            Text(stringResource(R.string.score, score))
 
             // the game itself is drawn on this canvas like advised, it fills the rest of the screen
             // clipToBounds stops trees being drawn over the score when they come in at the top

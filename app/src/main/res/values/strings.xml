@@ -18,6 +18,6 @@
     <string name="button_play_again">Play Again</string>
     <string name="button_back_to_menu">Back to Menu</string>
 
-    <!-- Game screen -->
-    <string name="hud_score_distance">Score: %1$d    Distance: %2$d m</string>
+    <!-- Game and results screens -->
+    <string name="score">Score: %1$d</string>
 </resources>
