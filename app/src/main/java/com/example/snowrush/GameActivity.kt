@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.snowrush.ui.theme.SnowRushTheme
 import kotlinx.coroutines.delay
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 // Game screen - the slope, trees and rider get drawn here
@@ -72,22 +73,26 @@ fun GameScreen() {
     // score is 1 point per metre for now
     val score = distance.value.toInt()
 
+    // size of the canvas in pixels, the game loop needs it to check for crashes
+    // it gets filled in once the canvas is drawn
+    val canvasSize = remember { mutableStateOf(Size.Zero) }
+
     // game loop - runs about 60 times a second while this screen is open
     // LaunchedEffect lets us run a loop with delay() inside a composable
     LaunchedEffect(Unit) {
         while (true) {
             delay(16)
 
-            // move every tree up a little so it looks like the rider is going downhill
+            // move every tree down a little so it looks like the rider is moving forward
             val newTrees = mutableListOf<Offset>()
             for (tree in trees.value) {
                 var x = tree.x
-                var y = tree.y - 0.005f
+                var y = tree.y + 0.005f
 
-                // once a tree goes off the top, bring it back in at the bottom
+                // once a tree goes off the bottom, bring it back in at the top
                 // at a random spot across the slope
-                if (y < -0.1f) {
-                    y = 1.1f
+                if (y > 1.1f) {
+                    y = -0.1f
                     x = Random.nextFloat() * 0.8f + 0.1f
                 }
                 newTrees.add(Offset(x, y))
@@ -96,6 +101,40 @@ fun GameScreen() {
 
             // each frame counts as 0.1 metres travelled
             distance.value = distance.value + 0.1f
+
+            // check if the rider has hit any of the trees
+            // the rider is at the same spot that gets drawn on the canvas
+            val width = canvasSize.value.width
+            val height = canvasSize.value.height
+            val riderX = width / 2
+            val riderY = height * 0.85f
+
+            var crashed = false
+            for (tree in newTrees) {
+                // roughly the middle of the leaves
+                val treeX = tree.x * width
+                val treeY = tree.y * height + 20f
+
+                // straight line distance between the rider and the tree
+                val dx = treeX - riderX
+                val dy = treeY - riderY
+                val gap = sqrt(dx * dx + dy * dy)
+
+                // 30 is the rider's radius and 35 is about how wide the tree is
+                if (gap < 30f + 35f) {
+                    crashed = true
+                }
+            }
+
+            // the width is 0 until the canvas has been drawn, so skip until then
+            if (crashed && width > 0f) {
+                // same as pressing End Run - go to the results and close the game
+                val intent = Intent(context, ResultsActivity::class.java)
+                context.startActivity(intent)
+                (context as Activity).finish()
+                // stop the game loop
+                break
+            }
         }
     }
 
@@ -125,8 +164,11 @@ fun GameScreen() {
             Text(stringResource(R.string.hud_score_distance, score, distance.value.toInt()))
 
             // the game itself is drawn on this canvas like advised, it fills the rest of the screen
-            // clipToBounds stops trees being drawn over the score when they go off the top
+            // clipToBounds stops trees being drawn over the score when they come in at the top
             Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
+                // save the canvas size so the game loop can use it
+                canvasSize.value = size
+
                 // draw every tree
                 for (tree in trees.value) {
                     // turn the fractions into real pixel positions on the canvas
