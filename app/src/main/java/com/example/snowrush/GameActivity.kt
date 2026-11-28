@@ -1,7 +1,12 @@
 package com.example.snowrush
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,22 +42,83 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 // Game screen - the slope, trees and rider get drawn here
-class GameActivity : ComponentActivity() {
+// it also listens to the accelerometer so the player can steer by tilting the phone
+class GameActivity : ComponentActivity(), SensorEventListener {
+    private lateinit var sensorManager: SensorManager
+    private var accelerometer: Sensor? = null
+
+    // how far the phone is tilted left or right, updated by the accelerometer
+    // it's state so the game screen always has the latest value
+    private val tilt = mutableStateOf(0f)
+
+    // calibration - the tilt reading when the run starts counts as "level"
+    // so the game works however the player is holding the phone, not just flat
+    private var level = 0f
+    private var calibrated = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // get the accelerometer from the sensor manager
+        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+
         setContent {
             SnowRushTheme {
-                GameScreen()
+                GameScreen(tilt)
             }
         }
+    }
+
+    // start listening to the accelerometer when the game is on screen
+    override fun onResume() {
+        super.onResume()
+        if (accelerometer != null) {
+            sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME)
+        }
+    }
+
+    // stop listening when the game isn't on screen, so it doesn't waste battery
+    override fun onPause() {
+        super.onPause()
+        sensorManager.unregisterListener(this)
+    }
+
+    // called every time the accelerometer has a new reading
+    override fun onSensorChanged(event: SensorEvent?) {
+        if (event != null) {
+            // values[0] is the x axis - it goes up when the phone tilts left
+            // and down when it tilts right
+            // save the very first reading as level
+            if (!calibrated) {
+                level = event.values[0]
+                calibrated = true
+            }
+
+            // how far the phone is tilted away from where it started
+            val reading = event.values[0] - level
+
+            // smoothing - only move 20% of the way towards the new reading each time
+            // so small shakes of the hand don't make the rider jitter
+            // a bigger number reacts faster but shakes more, a smaller one is smoother but slower
+            tilt.value = tilt.value + 0.2f * (reading - tilt.value)
+        }
+    }
+
+    // has to be here because of SensorEventListener, we don't need it
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
     }
 }
 
 // opt in is needed for TopAppBar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GameScreen() {
+fun GameScreen(tilt: MutableState<Float>) {
     val context = LocalContext.current
+
+    // where the rider is across the slope, as a fraction of the canvas width
+    // starts in the middle
+    val riderPosition = remember { mutableStateOf(0.5f) }
 
     // where each tree is, as a fraction of the canvas (0 to 1) so it fits any phone size
     // x goes across the screen and y goes down it
@@ -102,11 +169,24 @@ fun GameScreen() {
             // each frame counts as 0.1 metres travelled
             distance.value = distance.value + 0.1f
 
+            // steer the rider - tilting left moves them left, tilting right moves them right
+            // the more the phone is tilted, the faster they move
+            var newPosition = riderPosition.value - tilt.value * 0.002f
+
+            // stop the rider going off the sides of the slope
+            if (newPosition < 0.05f) {
+                newPosition = 0.05f
+            }
+            if (newPosition > 0.95f) {
+                newPosition = 0.95f
+            }
+            riderPosition.value = newPosition
+
             // check if the rider has hit any of the trees
             // the rider is at the same spot that gets drawn on the canvas
             val width = canvasSize.value.width
             val height = canvasSize.value.height
-            val riderX = width / 2
+            val riderX = riderPosition.value * width
             val riderY = height * 0.85f
 
             var crashed = false
@@ -197,7 +277,7 @@ fun GameScreen() {
                 }
 
                 // the rider sits in the middle near the bottom of the canvas
-                val riderX = size.width / 2
+                val riderX = riderPosition.value * size.width
                 val riderY = size.height * 0.85f
 
                 // blue snowboard under the rider
