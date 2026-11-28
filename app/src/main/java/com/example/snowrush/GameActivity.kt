@@ -84,7 +84,12 @@ class GameActivity : ComponentActivity(), SensorEventListener {
         if (event != null) {
             // values[0] is the x axis - it goes up when the phone tilts left
             // and down when it tilts right
-            tilt.value = event.values[0]
+            val reading = event.values[0]
+
+            // smoothing - only move 20% of the way towards the new reading each time
+            // so small shakes of the hand don't make the rider jitter
+            // a bigger number reacts faster but shakes more, a smaller one is smoother but slower
+            tilt.value = tilt.value + 0.2f * (reading - tilt.value)
         }
     }
 
