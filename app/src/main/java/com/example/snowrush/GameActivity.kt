@@ -51,6 +51,11 @@ class GameActivity : ComponentActivity(), SensorEventListener {
     // it's state so the game screen always has the latest value
     private val tilt = mutableStateOf(0f)
 
+    // calibration - the tilt reading when the run starts counts as "level"
+    // so the game works however the player is holding the phone, not just flat
+    private var level = 0f
+    private var calibrated = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -84,7 +89,14 @@ class GameActivity : ComponentActivity(), SensorEventListener {
         if (event != null) {
             // values[0] is the x axis - it goes up when the phone tilts left
             // and down when it tilts right
-            val reading = event.values[0]
+            // save the very first reading as level
+            if (!calibrated) {
+                level = event.values[0]
+                calibrated = true
+            }
+
+            // how far the phone is tilted away from where it started
+            val reading = event.values[0] - level
 
             // smoothing - only move 20% of the way towards the new reading each time
             // so small shakes of the hand don't make the rider jitter
