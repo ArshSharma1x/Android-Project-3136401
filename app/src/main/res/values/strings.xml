@@ -22,6 +22,9 @@
     <!-- Game and results screens -->
     <string name="score">Score: %1$d</string>
 
+    <!-- High scores screen -->
+    <string name="high_scores_hint">Swipe a run to delete it</string>
+
     <!-- How to play screen -->
     <string name="step_steer_title">Tilt left or right</string>
     <string name="step_steer_text">Steer across the slope</string>
