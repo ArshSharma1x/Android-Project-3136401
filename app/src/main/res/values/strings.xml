@@ -17,7 +17,22 @@
     <string name="button_end_run">End Run</string>
     <string name="button_play_again">Play Again</string>
     <string name="button_back_to_menu">Back to Menu</string>
+    <string name="button_got_it">Got it</string>
 
     <!-- Game and results screens -->
     <string name="score">Score: %1$d</string>
+
+    <!-- How to play screen -->
+    <string name="step_steer_title">Tilt left or right</string>
+    <string name="step_steer_text">Steer across the slope</string>
+    <string name="step_forward_title">Tilt forward</string>
+    <string name="step_forward_text">Speed up</string>
+    <string name="step_back_title">Tilt back</string>
+    <string name="step_back_text">Slow down and lift for jumps</string>
+    <string name="step_gates_title">Checkpoint gates</string>
+    <string name="step_gates_text">Pass through to keep your streak</string>
+    <string name="step_ramps_title">Ramps</string>
+    <string name="step_ramps_text">Land cleanly for bonus points</string>
+    <string name="step_trees_title">Trees and riders</string>
+    <string name="step_trees_text">Hitting one ends the run</string>
 </resources>
