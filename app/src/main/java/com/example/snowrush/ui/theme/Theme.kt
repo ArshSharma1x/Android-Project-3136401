@@ -1,54 +1,45 @@
 package com.example.snowrush.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
+// dark mode - navy background with white text and a lighter blue
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = SnowBlueDark,
+    onPrimary = NavyDark,
+    background = NavyDark,
+    onBackground = Snow,
+    surface = NavyDark,
+    onSurface = Snow,
+    surfaceVariant = NavySurface,
+    onSurfaceVariant = Snow,
+    outline = SnowBlueDark
 )
 
+// light mode - the colours from the Figma design
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primary = SnowBlue,
+    onPrimary = Snow,
+    background = IceBackground,
+    onBackground = Navy,
+    surface = IceBackground,
+    onSurface = Navy,
+    surfaceVariant = LightIce,
+    onSurfaceVariant = Navy,
+    outline = SnowBlue
 )
 
+// we don't use dynamic colour, otherwise Android 12+ would swap our colours
+// for ones based on the wallpaper and the app wouldn't look like the design
 @Composable
 fun SnowRushTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(
         colorScheme = colorScheme,
