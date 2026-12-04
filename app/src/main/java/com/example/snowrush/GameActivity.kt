@@ -11,6 +11,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -221,6 +222,15 @@ fun GameScreen(tilt: MutableState<Float>) {
         }
     }
 
+    // in dark mode the background is dark navy, so a black rider and dark blue board can't be seen
+    // switch them to white and light blue in dark mode, light mode stays the same
+    var riderColour = Color.Black
+    var boardColour = Color.Blue
+    if (isSystemInDarkTheme()) {
+        riderColour = Color.White
+        boardColour = Color(0xFF64B5F6)
+    }
+
     // same layout as the home screen, title goes in the top bar
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -282,14 +292,14 @@ fun GameScreen(tilt: MutableState<Float>) {
 
                 // blue snowboard under the rider
                 drawRect(
-                    color = Color.Blue,
+                    color = boardColour,
                     topLeft = Offset(riderX - 45f, riderY + 30f),
                     size = Size(90f, 14f)
                 )
 
                 // the rider is just a circle for now, probably will be in the final iteration too
                 drawCircle(
-                    color = Color.Black,
+                    color = riderColour,
                     radius = 30f,
                     center = Offset(riderX, riderY)
                 )
