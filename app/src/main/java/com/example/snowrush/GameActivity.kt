@@ -64,9 +64,13 @@ class GameActivity : ComponentActivity(), SensorEventListener {
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
+        // read the tilt sensitivity the player set on the settings screen, 0.5 if they never changed it
+        val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val sensitivity = prefs.getFloat("sensitivity", 0.5f)
+
         setContent {
             SnowRushTheme {
-                GameScreen(tilt)
+                GameScreen(tilt, sensitivity)
             }
         }
     }
@@ -114,7 +118,7 @@ class GameActivity : ComponentActivity(), SensorEventListener {
 // opt in is needed for TopAppBar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GameScreen(tilt: MutableState<Float>) {
+fun GameScreen(tilt: MutableState<Float>, sensitivity: Float) {
     val context = LocalContext.current
 
     // where the rider is across the slope, as a fraction of the canvas width
@@ -172,7 +176,10 @@ fun GameScreen(tilt: MutableState<Float>) {
 
             // steer the rider - tilting left moves them left, tilting right moves them right
             // the more the phone is tilted, the faster they move
-            var newPosition = riderPosition.value - tilt.value * 0.002f
+            // the sensitivity slider goes from 0 to 1, this turns it into 0.25x to 1.75x speed
+            // so the middle of the slider (0.5) is the normal speed
+            val steerSpeed = 0.25f + sensitivity * 1.5f
+            var newPosition = riderPosition.value - tilt.value * 0.002f * steerSpeed
 
             // stop the rider going off the sides of the slope
             if (newPosition < 0.05f) {
