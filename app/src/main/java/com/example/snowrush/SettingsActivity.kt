@@ -1,5 +1,6 @@
 package com.example.snowrush
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,8 +59,15 @@ class SettingsActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen() {
+    val context = LocalContext.current
+
+    // SharedPreferences saves small values on the phone so they're still there after the app closes
+    // "settings" is the name of the file they're saved in
+    val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
     // the state for each control so they react when tapped
-    val sensitivity = remember { mutableStateOf(0.6f) }
+    // sensitivity starts from the saved value, or 0.5 (the middle) if nothing has been saved yet
+    val sensitivity = remember { mutableStateOf(prefs.getFloat("sensitivity", 0.5f)) }
     val difficulty = remember { mutableStateOf("Normal") }
     val soundOn = remember { mutableStateOf(true) }
 
@@ -76,7 +85,11 @@ fun SettingsScreen() {
             Text(stringResource(R.string.setting_sensitivity), fontWeight = FontWeight.Bold)
             Slider(
                 value = sensitivity.value,
-                onValueChange = { sensitivity.value = it },
+                onValueChange = {
+                    sensitivity.value = it
+                    // save the new value straight away
+                    prefs.edit().putFloat("sensitivity", it).apply()
+                },
                 // light blue for the empty part of the track like the design, instead of the default purple
                 colors = SliderDefaults.colors(inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant)
             )
