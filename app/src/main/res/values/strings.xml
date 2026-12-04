@@ -28,6 +28,7 @@
     <string name="setting_sound">Sound</string>
     <string name="button_calibrate">Calibrate tilt</string>
     <string name="button_clear_high_scores">Clear high scores</string>
+    <string name="tilt_calibrated">Tilt calibrated</string>
 
     <!-- High scores screen -->
     <string name="high_scores_hint">Swipe a run to delete it</string>
