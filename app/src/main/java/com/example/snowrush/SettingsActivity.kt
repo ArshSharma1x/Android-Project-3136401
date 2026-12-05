@@ -109,7 +109,8 @@ fun SettingsScreen(tilt: MutableState<Float>) {
     // the state for each control so they react when tapped
     // sensitivity starts from the saved value, or 0.5 (the middle) if nothing has been saved yet
     val sensitivity = remember { mutableStateOf(prefs.getFloat("sensitivity", 0.5f)) }
-    val difficulty = remember { mutableStateOf("Normal") }
+    // difficulty starts from the saved choice, or Normal if nothing has been saved yet
+    val difficulty = remember { mutableStateOf(prefs.getString("difficulty", "Normal") ?: "Normal") }
     val soundOn = remember { mutableStateOf(true) }
 
     // same layout as the home screen, title goes in the top bar
@@ -176,7 +177,11 @@ fun SettingsScreen(tilt: MutableState<Float>) {
                         modifier = Modifier
                             .weight(1f)
                             .background(background, RoundedCornerShape(50))
-                            .clickable { difficulty.value = option }
+                            .clickable {
+                                difficulty.value = option
+                                // save the choice so the game can use it
+                                prefs.edit().putString("difficulty", option).apply()
+                            }
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
