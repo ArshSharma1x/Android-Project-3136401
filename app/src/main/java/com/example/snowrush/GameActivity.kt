@@ -52,7 +52,7 @@ class GameActivity : ComponentActivity(), SensorEventListener {
     // it's state so the game screen always has the latest value
     private val tilt = mutableStateOf(0f)
 
-    // calibration - the tilt reading when the run starts counts as "level"
+    // calibration - the level position saved from settings, or the tilt reading when the run starts
     // so the game works however the player is holding the phone, not just flat
     private var level = 0f
     private var calibrated = false
@@ -67,6 +67,11 @@ class GameActivity : ComponentActivity(), SensorEventListener {
         // read the tilt sensitivity the player set on the settings screen, 0.5 if they never changed it
         val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
         val sensitivity = prefs.getFloat("sensitivity", 0.5f)
+
+        // if the player pressed calibrate tilt in settings, use that level position
+        // if they didn't, calibrated stays false and the first reading of the run is used instead
+        level = prefs.getFloat("level", 0f)
+        calibrated = prefs.getBoolean("calibrated", false)
 
         setContent {
             SnowRushTheme {
