@@ -68,6 +68,9 @@ class GameActivity : ComponentActivity(), SensorEventListener {
         val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
         val sensitivity = prefs.getFloat("sensitivity", 0.5f)
 
+        // read the difficulty the player picked on the settings screen
+        val difficulty = prefs.getString("difficulty", "Normal") ?: "Normal"
+
         // if the player pressed calibrate tilt in settings, use that level position
         // if they didn't, calibrated stays false and the first reading of the run is used instead
         level = prefs.getFloat("level", 0f)
@@ -75,7 +78,7 @@ class GameActivity : ComponentActivity(), SensorEventListener {
 
         setContent {
             SnowRushTheme {
-                GameScreen(tilt, sensitivity)
+                GameScreen(tilt, sensitivity, difficulty)
             }
         }
     }
@@ -123,7 +126,7 @@ class GameActivity : ComponentActivity(), SensorEventListener {
 // opt in is needed for TopAppBar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GameScreen(tilt: MutableState<Float>, sensitivity: Float) {
+fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String) {
     val context = LocalContext.current
 
     // where the rider is across the slope, as a fraction of the canvas width
@@ -134,14 +137,30 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float) {
     // x goes across the screen and y goes down it
     // they're kept in state so the canvas redraws every time they move
     val trees = remember {
-        mutableStateOf(
-            listOf(
-                Offset(0.2f, 0.15f),
-                Offset(0.75f, 0.3f),
-                Offset(0.35f, 0.5f),
-                Offset(0.8f, 0.65f)
-            )
+        val startTrees = mutableListOf(
+            Offset(0.2f, 0.15f),
+            Offset(0.75f, 0.3f),
+            Offset(0.35f, 0.5f),
+            Offset(0.8f, 0.65f)
         )
+        // easy has one less tree, hard has two more
+        if (difficulty == "Easy") {
+            startTrees.removeAt(3)
+        }
+        if (difficulty == "Hard") {
+            startTrees.add(Offset(0.6f, -0.05f))
+            startTrees.add(Offset(0.1f, 0.4f))
+        }
+        mutableStateOf(startTrees.toList())
+    }
+
+    // how far the trees move down each frame - easy is slower and hard is faster
+    var speed = 0.005f
+    if (difficulty == "Easy") {
+        speed = 0.004f
+    }
+    if (difficulty == "Hard") {
+        speed = 0.0065f
     }
 
     // how far down the slope we've gone, in metres
@@ -164,7 +183,7 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float) {
             val newTrees = mutableListOf<Offset>()
             for (tree in trees.value) {
                 var x = tree.x
-                var y = tree.y + 0.005f
+                var y = tree.y + speed
 
                 // once a tree goes off the bottom, bring it back in at the top
                 // at a random spot across the slope
@@ -176,8 +195,9 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float) {
             }
             trees.value = newTrees
 
-            // each frame counts as 0.1 metres travelled
-            distance.value = distance.value + 0.1f
+            // each frame counts as 0.1 metres on normal, more on hard and less on easy
+            // so the faster the slope moves, the faster the score goes up
+            distance.value = distance.value + speed * 20f
 
             // steer the rider - tilting left moves them left, tilting right moves them right
             // the more the phone is tilted, the faster they move
