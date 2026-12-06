@@ -25,7 +25,6 @@
     <!-- Settings screen -->
     <string name="setting_sensitivity">Tilt sensitivity</string>
     <string name="setting_difficulty">Difficulty</string>
-    <string name="setting_sound">Sound</string>
     <string name="button_calibrate">Calibrate tilt</string>
     <string name="button_clear_high_scores">Clear high scores</string>
     <string name="tilt_calibrated">Tilt calibrated</string>
