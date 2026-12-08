@@ -220,6 +220,15 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
                 var yetiX = yeti.value.x
                 var yetiY = yeti.value.y + speed
 
+                // it slowly moves across towards the rider so it chases them down the slope
+                // it's slower than the rider can steer, so the player can still get away
+                if (yetiX < riderPosition.value) {
+                    yetiX = yetiX + 0.003f
+                }
+                if (yetiX > riderPosition.value) {
+                    yetiX = yetiX - 0.003f
+                }
+
                 // when it goes off the bottom it comes back at the top somewhere else
                 if (yetiY > 1.2f) {
                     yetiY = -0.2f
