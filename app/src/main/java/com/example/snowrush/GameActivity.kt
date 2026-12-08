@@ -158,8 +158,17 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
     }
 
     // where the yeti is, as a fraction of the canvas like the trees
-    // it's just drawn for now, it doesn't move yet
-    val yeti = remember { mutableStateOf(Offset(0.5f, 0.3f)) }
+    // it starts above the top of the slope so it can't be seen until it comes out
+    val yeti = remember { mutableStateOf(Offset(0.5f, -0.2f)) }
+
+    // how many metres before the yeti comes out - sooner on hard and later on easy
+    var yetiStart = 50f
+    if (difficulty == "Easy") {
+        yetiStart = 75f
+    }
+    if (difficulty == "Hard") {
+        yetiStart = 30f
+    }
 
     // how far the trees move down each frame - easy is slower and hard is faster
     var speed = 0.005f
@@ -205,6 +214,19 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
             // each frame counts as 0.1 metres on normal, more on hard and less on easy
             // so the faster the slope moves, the faster the score goes up
             distance.value = distance.value + speed * 20f
+
+            // once the rider has gone far enough, the yeti comes down the slope like a tree
+            if (distance.value >= yetiStart) {
+                var yetiX = yeti.value.x
+                var yetiY = yeti.value.y + speed
+
+                // when it goes off the bottom it comes back at the top somewhere else
+                if (yetiY > 1.2f) {
+                    yetiY = -0.2f
+                    yetiX = Random.nextFloat() * 0.8f + 0.1f
+                }
+                yeti.value = Offset(yetiX, yetiY)
+            }
 
             // steer the rider - tilting left moves them left, tilting right moves them right
             // the more the phone is tilted, the faster they move
