@@ -30,10 +30,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -154,6 +157,10 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
         mutableStateOf(startTrees.toList())
     }
 
+    // where the yeti is, as a fraction of the canvas like the trees
+    // it's just drawn for now, it doesn't move yet
+    val yeti = remember { mutableStateOf(Offset(0.5f, 0.3f)) }
+
     // how far the trees move down each frame - easy is slower and hard is faster
     var speed = 0.005f
     if (difficulty == "Easy") {
@@ -256,11 +263,14 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
 
     // in dark mode the background is dark navy, so a black rider and dark blue board can't be seen
     // switch them to white and light blue in dark mode, light mode stays the same
+    // the yeti's black lines have the same problem, so they go light grey
     var riderColour = Color.Black
     var boardColour = Color.Blue
+    var yetiLineColour = Color.Black
     if (isSystemInDarkTheme()) {
         riderColour = Color.White
         boardColour = Color(0xFF64B5F6)
+        yetiLineColour = Color.LightGray
     }
 
     // same layout as the home screen, title goes in the top bar
@@ -317,6 +327,79 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
                     leaves.close()
                     drawPath(path = leaves, color = Color(0xFF2E7D32))
                 }
+
+                // draw the yeti from my design in figma
+                // x and y are the middle of its body, everything else is measured from there
+                val yetiX = yeti.value.x * size.width
+                val yetiY = yeti.value.y * size.height
+                val red = Color(0xFFE53935)
+                val yellow = Color(0xFFFDD835)
+
+                // legs with three claws on each foot
+                drawLine(yetiLineColour, Offset(yetiX - 14f, yetiY + 38f), Offset(yetiX - 34f, yetiY + 77f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX + 14f, yetiY + 38f), Offset(yetiX + 34f, yetiY + 77f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX - 34f, yetiY + 77f), Offset(yetiX - 50f, yetiY + 73f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX - 34f, yetiY + 77f), Offset(yetiX - 46f, yetiY + 84f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX - 34f, yetiY + 77f), Offset(yetiX - 28f, yetiY + 84f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX + 34f, yetiY + 77f), Offset(yetiX + 50f, yetiY + 73f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX + 34f, yetiY + 77f), Offset(yetiX + 46f, yetiY + 84f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX + 34f, yetiY + 77f), Offset(yetiX + 28f, yetiY + 84f), 4f, StrokeCap.Round)
+
+                // arms go out to the side then up, with three claws on each hand
+                drawLine(yetiLineColour, Offset(yetiX - 28f, yetiY - 25f), Offset(yetiX - 60f, yetiY - 27f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX - 60f, yetiY - 27f), Offset(yetiX - 70f, yetiY - 65f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX + 28f, yetiY - 25f), Offset(yetiX + 60f, yetiY - 27f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX + 60f, yetiY - 27f), Offset(yetiX + 70f, yetiY - 65f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX - 70f, yetiY - 65f), Offset(yetiX - 80f, yetiY - 77f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX - 70f, yetiY - 65f), Offset(yetiX - 70f, yetiY - 81f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX - 70f, yetiY - 65f), Offset(yetiX - 60f, yetiY - 77f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX + 70f, yetiY - 65f), Offset(yetiX + 80f, yetiY - 77f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX + 70f, yetiY - 65f), Offset(yetiX + 70f, yetiY - 81f), 4f, StrokeCap.Round)
+                drawLine(yetiLineColour, Offset(yetiX + 70f, yetiY - 65f), Offset(yetiX + 60f, yetiY - 77f), 4f, StrokeCap.Round)
+
+                // body - filled white first so trees behind it don't show through, then the outline
+                drawRoundRect(Color.White, Offset(yetiX - 32f, yetiY - 42f), Size(64f, 85f), CornerRadius(18f))
+                drawRoundRect(yetiLineColour, Offset(yetiX - 32f, yetiY - 42f), Size(64f, 85f), CornerRadius(18f), style = Stroke(3f))
+
+                // square head on top of the body
+                drawRoundRect(Color.White, Offset(yetiX - 25f, yetiY - 87f), Size(50f, 48f), CornerRadius(6f))
+                drawRoundRect(yetiLineColour, Offset(yetiX - 25f, yetiY - 87f), Size(50f, 48f), CornerRadius(6f), style = Stroke(3f))
+
+                // angry eyebrows, a triangle each
+                val leftBrow = Path()
+                leftBrow.moveTo(yetiX - 32f, yetiY - 83f)
+                leftBrow.lineTo(yetiX - 3f, yetiY - 73f)
+                leftBrow.lineTo(yetiX - 24f, yetiY - 73f)
+                leftBrow.close()
+                drawPath(path = leftBrow, color = yetiLineColour)
+                val rightBrow = Path()
+                rightBrow.moveTo(yetiX + 32f, yetiY - 83f)
+                rightBrow.lineTo(yetiX + 3f, yetiY - 73f)
+                rightBrow.lineTo(yetiX + 24f, yetiY - 73f)
+                rightBrow.close()
+                drawPath(path = rightBrow, color = yetiLineColour)
+
+                // red ring eyes
+                drawCircle(red, radius = 5f, center = Offset(yetiX - 10f, yetiY - 64f), style = Stroke(2.5f))
+                drawCircle(red, radius = 5f, center = Offset(yetiX + 10f, yetiY - 64f), style = Stroke(2.5f))
+
+                // mouth - red lips with four yellow teeth on the top and four on the bottom
+                drawOval(Color.White, Offset(yetiX - 16f, yetiY - 57f), Size(32f, 16f))
+                for (toothX in listOf(-11f, -5f, 1f, 7f)) {
+                    val topTooth = Path()
+                    topTooth.moveTo(yetiX + toothX - 2.5f, yetiY - 55f)
+                    topTooth.lineTo(yetiX + toothX + 2.5f, yetiY - 55f)
+                    topTooth.lineTo(yetiX + toothX, yetiY - 49f)
+                    topTooth.close()
+                    drawPath(path = topTooth, color = yellow)
+                    val bottomTooth = Path()
+                    bottomTooth.moveTo(yetiX + toothX - 2.5f, yetiY - 43f)
+                    bottomTooth.lineTo(yetiX + toothX + 2.5f, yetiY - 43f)
+                    bottomTooth.lineTo(yetiX + toothX, yetiY - 49f)
+                    bottomTooth.close()
+                    drawPath(path = bottomTooth, color = yellow)
+                }
+                drawOval(red, Offset(yetiX - 16f, yetiY - 57f), Size(32f, 16f), style = Stroke(2.5f))
 
                 // the rider sits in the middle near the bottom of the canvas
                 val riderX = riderPosition.value * size.width
