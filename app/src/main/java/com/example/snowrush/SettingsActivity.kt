@@ -29,7 +29,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -48,7 +47,7 @@ import com.example.snowrush.ui.theme.DangerRed
 import com.example.snowrush.ui.theme.LightRed
 import com.example.snowrush.ui.theme.SnowRushTheme
 
-// Settings screen - sensitivity, calibration, difficulty, sound and clearing the high scores
+// Settings screen - sensitivity, calibration, difficulty and clearing the high scores
 // it listens to the accelerometer too, so the calibrate button knows how the phone is being held
 class SettingsActivity : ComponentActivity(), SensorEventListener {
     private lateinit var sensorManager: SensorManager
@@ -109,8 +108,8 @@ fun SettingsScreen(tilt: MutableState<Float>) {
     // the state for each control so they react when tapped
     // sensitivity starts from the saved value, or 0.5 (the middle) if nothing has been saved yet
     val sensitivity = remember { mutableStateOf(prefs.getFloat("sensitivity", 0.5f)) }
-    val difficulty = remember { mutableStateOf("Normal") }
-    val soundOn = remember { mutableStateOf(true) }
+    // difficulty starts from the saved choice, or Normal if nothing has been saved yet
+    val difficulty = remember { mutableStateOf(prefs.getString("difficulty", "Normal") ?: "Normal") }
 
     // same layout as the home screen, title goes in the top bar
     Scaffold(
@@ -176,27 +175,17 @@ fun SettingsScreen(tilt: MutableState<Float>) {
                         modifier = Modifier
                             .weight(1f)
                             .background(background, RoundedCornerShape(50))
-                            .clickable { difficulty.value = option }
+                            .clickable {
+                                difficulty.value = option
+                                // save the choice so the game can use it
+                                prefs.edit().putString("difficulty", option).apply()
+                            }
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(option, color = textColour, fontWeight = FontWeight.Bold)
                     }
                 }
-            }
-            Spacer(modifier = Modifier.height(30.dp))
-
-            // sound on or off - text on the left, switch pushed to the right
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(stringResource(R.string.setting_sound), fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.weight(1f))
-                Switch(
-                    checked = soundOn.value,
-                    onCheckedChange = { soundOn.value = it }
-                )
             }
 
             // pushes the clear button down to the bottom of the screen
