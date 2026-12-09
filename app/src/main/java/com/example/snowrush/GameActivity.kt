@@ -277,6 +277,19 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
                 }
             }
 
+            // check the yeti the same way, using the middle of its body
+            // only the body counts, so just touching a claw doesn't end the run
+            val yetiBodyX = yeti.value.x * width
+            val yetiBodyY = yeti.value.y * height
+            val yetiDx = yetiBodyX - riderX
+            val yetiDy = yetiBodyY - riderY
+            val yetiGap = sqrt(yetiDx * yetiDx + yetiDy * yetiDy)
+
+            // 30 is the rider's radius and 40 is about half the size of the yeti's body
+            if (yetiGap < 30f + 40f) {
+                crashed = true
+            }
+
             // the width is 0 until the canvas has been drawn, so skip until then
             if (crashed && width > 0f) {
                 // same as pressing End Run - go to the results and close the game
