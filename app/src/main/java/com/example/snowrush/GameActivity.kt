@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -42,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.snowrush.ui.theme.SnowRushTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -131,6 +133,11 @@ class GameActivity : ComponentActivity(), SensorEventListener {
 @Composable
 fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String) {
     val context = LocalContext.current
+
+    // the database the finished runs get saved to
+    val runDao = RunDatabase.getDatabase(context).runDao()
+    // the end run button needs a coroutine to save the run, the game loop already has one
+    val scope = rememberCoroutineScope()
 
     // where the rider is across the slope, as a fraction of the canvas width
     // starts in the middle
@@ -292,6 +299,10 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
 
             // the width is 0 until the canvas has been drawn, so skip until then
             if (crashed && width > 0f) {
+                // save the run to the database before leaving the game
+                val finalScore = distance.value.toInt()
+                runDao.insert(Run(date = System.currentTimeMillis(), score = finalScore, distance = finalScore))
+
                 // same as pressing End Run - go to the results and close the game
                 val intent = Intent(context, ResultsActivity::class.java)
                 // send the score over to the results screen
@@ -330,12 +341,17 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
         ) {
             // temporary button to act like the player crashed
             Button(onClick = {
-                val intent = Intent(context, ResultsActivity::class.java)
-                // send the score over to the results screen
-                intent.putExtra("score", score)
-                context.startActivity(intent)
-                // close this screen so back goes to the menu not the game
-                (context as Activity).finish()
+                scope.launch {
+                    // save the run to the database first, the same as when the player crashes
+                    runDao.insert(Run(date = System.currentTimeMillis(), score = score, distance = distance.value.toInt()))
+
+                    val intent = Intent(context, ResultsActivity::class.java)
+                    // send the score over to the results screen
+                    intent.putExtra("score", score)
+                    context.startActivity(intent)
+                    // close this screen so back goes to the menu not the game
+                    (context as Activity).finish()
+                }
             }) {
                 Text(stringResource(R.string.button_end_run))
             }
