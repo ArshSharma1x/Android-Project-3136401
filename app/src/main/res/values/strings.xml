@@ -31,6 +31,7 @@
 
     <!-- High scores screen -->
     <string name="high_scores_hint">Swipe a run to delete it</string>
+    <string name="no_runs_yet">No runs yet, play a run to see it here</string>
 
     <!-- How to play screen -->
     <string name="step_steer_title">Tilt left or right</string>
