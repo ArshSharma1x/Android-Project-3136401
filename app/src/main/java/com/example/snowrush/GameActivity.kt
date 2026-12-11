@@ -10,18 +10,17 @@ import android.hardware.SensorManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -40,7 +39,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.snowrush.ui.theme.SnowRushTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -128,8 +129,6 @@ class GameActivity : ComponentActivity(), SensorEventListener {
     }
 }
 
-// opt in is needed for TopAppBar
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String) {
     val context = LocalContext.current
@@ -328,40 +327,12 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
         yetiLineColour = Color.LightGray
     }
 
-    // same layout as the home screen, title goes in the top bar
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.title_game)) })
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(innerPadding),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // temporary button to act like the player crashed
-            Button(onClick = {
-                scope.launch {
-                    // save the run to the database first, the same as when the player crashes
-                    runDao.insert(Run(date = System.currentTimeMillis(), score = score, distance = distance.value.toInt()))
-
-                    val intent = Intent(context, ResultsActivity::class.java)
-                    // send the score over to the results screen
-                    intent.putExtra("score", score)
-                    context.startActivity(intent)
-                    // close this screen so back goes to the menu not the game
-                    (context as Activity).finish()
-                }
-            }) {
-                Text(stringResource(R.string.button_end_run))
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // score shown above the game
-            Text(stringResource(R.string.score, score))
-
-            // the game itself is drawn on this canvas like advised, it fills the rest of the screen
-            // clipToBounds stops trees being drawn over the score when they come in at the top
+    // no top bar on the game so the slope can fill the whole screen
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+        // Box lets the score and the end run button sit on top of the game
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            // the game itself is drawn on this canvas like advised, it fills the whole screen
+            // clipToBounds stops trees being drawn outside the canvas when they come in at the top
             Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
                 // save the canvas size so the game loop can use it
                 canvasSize.value = size
@@ -478,6 +449,45 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
                     radius = 30f,
                     center = Offset(riderX, riderY)
                 )
+            }
+
+            // big score in the middle at the top of the slope, drawn after the canvas so it's on top
+            Column(
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = score.toString(),
+                    fontSize = 56.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = stringResource(R.string.score_label),
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+
+            // temporary button to act like the player crashed, small and out of the way at the bottom
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        // save the run to the database first, the same as when the player crashes
+                        runDao.insert(Run(date = System.currentTimeMillis(), score = score, distance = distance.value.toInt()))
+
+                        val intent = Intent(context, ResultsActivity::class.java)
+                        // send the score over to the results screen
+                        intent.putExtra("score", score)
+                        context.startActivity(intent)
+                        // close this screen so back goes to the menu not the game
+                        (context as Activity).finish()
+                    }
+                },
+                border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)
+            ) {
+                Text(stringResource(R.string.button_end_run), color = MaterialTheme.colorScheme.primary)
             }
         }
     }
