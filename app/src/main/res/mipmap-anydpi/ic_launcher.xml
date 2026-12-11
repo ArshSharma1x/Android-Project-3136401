@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- icon for older phones (android 7) that can't use the adaptive icon in mipmap-anydpi-v26 -->
+<!-- it's the same drawing, cut into a rounded square here because older phones don't do that for us -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <group
+        android:translateX="-18"
+        android:translateY="-18">
+        <clip-path android:pathData="M30,18 H78 A12,12 0 0 1 90,30 V78 A12,12 0 0 1 78,90 H30 A12,12 0 0 1 18,78 V30 A12,12 0 0 1 30,18 Z" />
+        <!-- blue sky -->
+        <path
+            android:fillColor="#1E88E5"
+            android:pathData="M0,0h108v108h-108z" />
+        <!-- the mountains -->
+        <path
+            android:fillColor="#DCE8F5"
+            android:pathData="M0,78 L36,44 L54,62 L72,40 L108,78 L108,108 L0,108 Z" />
+        <!-- snow on the top of each peak -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M36,44 L29,50.5 L33,49 L36,52 L39,49 L43,50.5 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M72,40 L66.3,47 L69.5,45.5 L72,48.5 L75,45.5 L78.6,47 Z" />
+        <!-- snowy hill along the bottom -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M0,84 C30,78 70,92 108,82 L108,108 L0,108 Z" />
+    </group>
+</vector>
