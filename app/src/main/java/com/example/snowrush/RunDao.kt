@@ -17,6 +17,10 @@ interface RunDao {
     @Query("SELECT * FROM run ORDER BY score DESC")
     suspend fun getAll(): List<Run>
 
+    // the highest score saved, for the home screen, it's null when there are no runs yet
+    @Query("SELECT MAX(score) FROM run")
+    suspend fun getBest(): Int?
+
     // delete one run when it's swiped away
     @Delete
     suspend fun delete(run: Run)

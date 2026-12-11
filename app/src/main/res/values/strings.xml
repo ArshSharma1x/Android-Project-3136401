@@ -4,6 +4,7 @@
     <!-- Screen titles -->
     <string name="title_snow">SNOW</string>
     <string name="title_rush">RUSH</string>
+    <string name="best_score">Best: %1$d</string>
     <string name="title_game">Game</string>
     <string name="title_results">Results</string>
     <string name="title_high_scores">High Scores</string>

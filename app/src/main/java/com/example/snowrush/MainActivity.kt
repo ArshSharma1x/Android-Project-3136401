@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
@@ -27,22 +28,35 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.lifecycleScope
 import com.example.snowrush.ui.theme.SnowRushTheme
+import kotlinx.coroutines.launch
 
 // Home screen
 class MainActivity : ComponentActivity() {
+    // the best score from the database, null until a run has been saved
+    val best = mutableStateOf<Int?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             SnowRushTheme {
-                HomeScreen()
+                HomeScreen(best.value)
             }
+        }
+    }
+
+    // onResume runs every time the home screen comes back, so the best score updates after a run
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            best.value = RunDatabase.getDatabase(this@MainActivity).runDao().getBest()
         }
     }
 }
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(best: Int?) {
     // context is needed to make the intents
     val context = LocalContext.current
 
@@ -71,6 +85,16 @@ fun HomeScreen() {
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
+
+                // only show the best score once there is a run saved
+                if (best != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.best_score, best),
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Spacer(modifier = Modifier.height(48.dp))
 
                 // play is the main button so it's filled in, the others just have an outline
