@@ -19,14 +19,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.snowrush.ui.theme.SnowRushTheme
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 // High scores screen - a list of the best runs, highest first
 class HighScoresActivity : ComponentActivity() {
@@ -44,15 +51,18 @@ class HighScoresActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HighScoresScreen() {
-    // sample runs for now (score and date) - these get replaced with the saved runs
-    // once saving is added, they're already in order from highest to lowest
-    val runs = listOf(
-        Pair(4820, "18 Oct 2026"),
-        Pair(3990, "17 Oct 2026"),
-        Pair(2315, "16 Oct 2026"),
-        Pair(1240, "14 Oct 2026"),
-        Pair(860, "12 Oct 2026")
-    )
+    val context = LocalContext.current
+
+    // the runs saved in the database, empty until they've been loaded
+    val runs = remember { mutableStateOf(listOf<Run>()) }
+
+    // load the runs once when the screen opens, getAll already sorts them highest score first
+    LaunchedEffect(Unit) {
+        runs.value = RunDatabase.getDatabase(context).runDao().getAll()
+    }
+
+    // turns the saved time into a date like "10 Dec 2026"
+    val dateFormat = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
 
     // same layout as the home screen, title goes in the top bar
     Scaffold(
@@ -65,20 +75,29 @@ fun HighScoresScreen() {
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // LazyColumn only draws the rows that are on screen, so it's fine with lots of runs
-            // weight(1f) makes it take up the space above the hint text
-            LazyColumn(modifier = Modifier.weight(1f)) {
-                // itemsIndexed gives us the position too, so we can show 1st, 2nd, 3rd...
-                itemsIndexed(runs) { index, run ->
-                    HighScoreRow(index + 1, run.first, run.second)
+            if (runs.value.isEmpty()) {
+                // nothing saved yet, so tell the player instead of showing an empty screen
+                Text(
+                    text = stringResource(R.string.no_runs_yet),
+                    color = Color.Gray,
+                    modifier = Modifier.padding(top = 32.dp)
+                )
+            } else {
+                // LazyColumn only draws the rows that are on screen, so it's fine with lots of runs
+                // weight(1f) makes it take up the space above the hint text
+                LazyColumn(modifier = Modifier.weight(1f)) {
+                    // itemsIndexed gives us the position too, so we can show 1st, 2nd, 3rd...
+                    itemsIndexed(runs.value) { index, run ->
+                        HighScoreRow(index + 1, run.score, dateFormat.format(Date(run.date)))
+                    }
                 }
-            }
 
-            Text(
-                text = stringResource(R.string.high_scores_hint),
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
+                Text(
+                    text = stringResource(R.string.high_scores_hint),
+                    fontSize = 12.sp,
+                    color = Color.Gray
+                )
+            }
         }
     }
 }
