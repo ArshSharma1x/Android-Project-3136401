@@ -252,11 +252,11 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
 
             // stop the rider going off the sides of the track
             // the track edges are at about 0.06 and 0.94 where the rider is, so this keeps the board inside them
-            if (newPosition < 0.1f) {
-                newPosition = 0.1f
+            if (newPosition < 0.12f) {
+                newPosition = 0.12f
             }
-            if (newPosition > 0.9f) {
-                newPosition = 0.9f
+            if (newPosition > 0.88f) {
+                newPosition = 0.88f
             }
             riderPosition.value = newPosition
 
@@ -316,19 +316,19 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
         }
     }
 
-    // in dark mode the background is dark navy, so a black rider and dark blue board can't be seen
-    // switch them to white and light blue in dark mode, light mode stays the same
-    // the yeti's black lines have the same problem, so they go light grey
-    var riderColour = Color.Black
-    var boardColour = Color.Blue
+    // the rider and board use the theme colours, so they change for dark mode by themselves
+    // navy rider and blue board in light mode, white rider and light blue board in dark mode
+    val riderColour = MaterialTheme.colorScheme.onBackground
+    val boardColour = MaterialTheme.colorScheme.primary
+
+    // in dark mode the background is dark navy, so the yeti's black lines can't be seen
+    // switch them to light grey in dark mode, light mode stays the same
     var yetiLineColour = Color.Black
     // the track is white snow with light blue edges like the design
     // in dark mode it's the dark navy background instead so it isn't too bright
     var trackColour = Color.White
     var trackEdgeColour = Color(0xFFC9DCEE)
     if (isSystemInDarkTheme()) {
-        riderColour = Color.White
-        boardColour = Color(0xFF64B5F6)
         yetiLineColour = Color.LightGray
         trackColour = MaterialTheme.colorScheme.background
         trackEdgeColour = MaterialTheme.colorScheme.primary
@@ -466,14 +466,16 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
                 val riderX = riderPosition.value * size.width
                 val riderY = size.height * 0.85f
 
-                // blue snowboard under the rider
-                drawRect(
+                // blue snowboard under the rider with rounded ends like the design
+                // there's a small gap between the rider and the board
+                drawRoundRect(
                     color = boardColour,
-                    topLeft = Offset(riderX - 45f, riderY + 30f),
-                    size = Size(90f, 14f)
+                    topLeft = Offset(riderX - 60f, riderY + 40f),
+                    size = Size(120f, 18f),
+                    cornerRadius = CornerRadius(9f)
                 )
 
-                // the rider is just a circle for now, probably will be in the final iteration too
+                // the rider is a circle on top of the board, like in the design
                 drawCircle(
                     color = riderColour,
                     radius = 30f,
