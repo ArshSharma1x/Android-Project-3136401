@@ -23,6 +23,7 @@
 
     <!-- Game and results screens -->
     <string name="score">Score: %1$d</string>
+    <string name="score_label">score</string>
 
     <!-- Settings screen -->
     <string name="setting_sensitivity">Tilt sensitivity</string>
