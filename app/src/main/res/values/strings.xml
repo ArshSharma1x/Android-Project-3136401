@@ -2,7 +2,8 @@
     <string name="app_name">Snow Rush</string>
 
     <!-- Screen titles -->
-    <string name="title_home">Snow Rush</string>
+    <string name="title_snow">SNOW</string>
+    <string name="title_rush">RUSH</string>
     <string name="title_game">Game</string>
     <string name="title_results">Results</string>
     <string name="title_high_scores">High Scores</string>
