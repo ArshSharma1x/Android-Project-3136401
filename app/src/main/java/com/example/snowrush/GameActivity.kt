@@ -250,12 +250,13 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
             val steerSpeed = 0.25f + sensitivity * 1.5f
             var newPosition = riderPosition.value - tilt.value * 0.002f * steerSpeed
 
-            // stop the rider going off the sides of the slope
-            if (newPosition < 0.05f) {
-                newPosition = 0.05f
+            // stop the rider going off the sides of the track
+            // the track edges are at about 0.06 and 0.94 where the rider is, so this keeps the board inside them
+            if (newPosition < 0.1f) {
+                newPosition = 0.1f
             }
-            if (newPosition > 0.95f) {
-                newPosition = 0.95f
+            if (newPosition > 0.9f) {
+                newPosition = 0.9f
             }
             riderPosition.value = newPosition
 
@@ -321,11 +322,19 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
     var riderColour = Color.Black
     var boardColour = Color.Blue
     var yetiLineColour = Color.Black
+    // the track is white snow with light blue edges like the design
+    // in dark mode it's the dark navy background instead so it isn't too bright
+    var trackColour = Color.White
+    var trackEdgeColour = Color(0xFFC9DCEE)
     if (isSystemInDarkTheme()) {
         riderColour = Color.White
         boardColour = Color(0xFF64B5F6)
         yetiLineColour = Color.LightGray
+        trackColour = MaterialTheme.colorScheme.background
+        trackEdgeColour = MaterialTheme.colorScheme.primary
     }
+    // outside the track is light ice, or the lighter navy in dark mode
+    val outsideColour = MaterialTheme.colorScheme.surfaceVariant
 
     // no top bar on the game so the slope can fill the whole screen
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -336,6 +345,27 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
             Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
                 // save the canvas size so the game loop can use it
                 canvasSize.value = size
+
+                // fill the whole canvas with the colour outside the track first
+                drawRect(color = outsideColour, size = size)
+
+                // the track goes down the middle, a bit narrower at the top so it looks like it goes into the distance
+                // the points are fractions of the width so it fits any phone
+                val topLeft = Offset(size.width * 0.12f, 0f)
+                val topRight = Offset(size.width * 0.88f, 0f)
+                val bottomLeft = Offset(size.width * 0.05f, size.height)
+                val bottomRight = Offset(size.width * 0.95f, size.height)
+                val track = Path()
+                track.moveTo(topLeft.x, topLeft.y)
+                track.lineTo(topRight.x, topRight.y)
+                track.lineTo(bottomRight.x, bottomRight.y)
+                track.lineTo(bottomLeft.x, bottomLeft.y)
+                track.close()
+                drawPath(path = track, color = trackColour)
+
+                // thin blue line down each side of the track
+                drawLine(trackEdgeColour, topLeft, bottomLeft, 4f)
+                drawLine(trackEdgeColour, topRight, bottomRight, 4f)
 
                 // draw every tree
                 for (tree in trees.value) {
