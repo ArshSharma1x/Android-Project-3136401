@@ -1,4 +1,4 @@
-package com.example.snowrush
+package com.example.snowrush.screens
 
 import android.content.Context
 import android.hardware.Sensor
@@ -43,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.snowrush.R
 import com.example.snowrush.ui.theme.DangerRed
 import com.example.snowrush.ui.theme.LightRed
 import com.example.snowrush.ui.theme.SnowRushTheme

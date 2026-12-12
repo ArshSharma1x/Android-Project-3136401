@@ -1,4 +1,4 @@
-package com.example.snowrush
+package com.example.snowrush.screens
 
 import android.app.Activity
 import android.content.Context
@@ -42,6 +42,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.snowrush.R
+import com.example.snowrush.data.Run
+import com.example.snowrush.data.RunDatabase
 import com.example.snowrush.ui.theme.SnowRushTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

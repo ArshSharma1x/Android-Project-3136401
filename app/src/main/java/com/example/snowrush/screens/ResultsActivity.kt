@@ -1,4 +1,4 @@
-package com.example.snowrush
+package com.example.snowrush.screens
 
 import android.app.Activity
 import android.content.Intent
@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.snowrush.R
 import com.example.snowrush.ui.theme.SnowRushTheme
 
 // Results screen - shown after a run ends

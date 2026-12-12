@@ -1,4 +1,4 @@
-package com.example.snowrush
+package com.example.snowrush.data
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
