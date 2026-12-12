@@ -33,7 +33,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -45,7 +44,15 @@ import androidx.compose.ui.unit.sp
 import com.example.snowrush.R
 import com.example.snowrush.data.Run
 import com.example.snowrush.data.RunDatabase
+import com.example.snowrush.ui.theme.Snow
 import com.example.snowrush.ui.theme.SnowRushTheme
+import com.example.snowrush.ui.theme.TrackEdge
+import com.example.snowrush.ui.theme.TreeGreen
+import com.example.snowrush.ui.theme.TrunkBrown
+import com.example.snowrush.ui.theme.YetiOutline
+import com.example.snowrush.ui.theme.YetiOutlineDark
+import com.example.snowrush.ui.theme.YetiRed
+import com.example.snowrush.ui.theme.YetiYellow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.sqrt
@@ -326,13 +333,13 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
 
     // in dark mode the background is dark navy, so the yeti's black lines can't be seen
     // switch them to light grey in dark mode, light mode stays the same
-    var yetiLineColour = Color.Black
+    var yetiLineColour = YetiOutline
     // the track is white snow with light blue edges like the design
     // in dark mode it's the dark navy background instead so it isn't too bright
-    var trackColour = Color.White
-    var trackEdgeColour = Color(0xFFC9DCEE)
+    var trackColour = Snow
+    var trackEdgeColour = TrackEdge
     if (isSystemInDarkTheme()) {
-        yetiLineColour = Color.LightGray
+        yetiLineColour = YetiOutlineDark
         trackColour = MaterialTheme.colorScheme.background
         trackEdgeColour = MaterialTheme.colorScheme.primary
     }
@@ -378,7 +385,7 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
 
                     // brown trunk under the leaves
                     drawRect(
-                        color = Color(0xFF795548),
+                        color = TrunkBrown,
                         topLeft = Offset(x - 8f, y + 50f),
                         size = Size(16f, 30f)
                     )
@@ -389,15 +396,15 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
                     leaves.lineTo(x - 45f, y + 50f)  // bottom left
                     leaves.lineTo(x + 45f, y + 50f)  // bottom right
                     leaves.close()
-                    drawPath(path = leaves, color = Color(0xFF2E7D32))
+                    drawPath(path = leaves, color = TreeGreen)
                 }
 
                 // draw the yeti from my design in figma
                 // x and y are the middle of its body, everything else is measured from there
                 val yetiX = yeti.value.x * size.width
                 val yetiY = yeti.value.y * size.height
-                val red = Color(0xFFE53935)
-                val yellow = Color(0xFFFDD835)
+                val red = YetiRed
+                val yellow = YetiYellow
 
                 // legs with three claws on each foot
                 drawLine(yetiLineColour, Offset(yetiX - 14f, yetiY + 38f), Offset(yetiX - 34f, yetiY + 77f), 4f, StrokeCap.Round)
@@ -422,11 +429,11 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
                 drawLine(yetiLineColour, Offset(yetiX + 70f, yetiY - 65f), Offset(yetiX + 60f, yetiY - 77f), 4f, StrokeCap.Round)
 
                 // body - filled white first so trees behind it don't show through, then the outline
-                drawRoundRect(Color.White, Offset(yetiX - 32f, yetiY - 42f), Size(64f, 85f), CornerRadius(18f))
+                drawRoundRect(Snow, Offset(yetiX - 32f, yetiY - 42f), Size(64f, 85f), CornerRadius(18f))
                 drawRoundRect(yetiLineColour, Offset(yetiX - 32f, yetiY - 42f), Size(64f, 85f), CornerRadius(18f), style = Stroke(3f))
 
                 // square head on top of the body
-                drawRoundRect(Color.White, Offset(yetiX - 25f, yetiY - 87f), Size(50f, 48f), CornerRadius(6f))
+                drawRoundRect(Snow, Offset(yetiX - 25f, yetiY - 87f), Size(50f, 48f), CornerRadius(6f))
                 drawRoundRect(yetiLineColour, Offset(yetiX - 25f, yetiY - 87f), Size(50f, 48f), CornerRadius(6f), style = Stroke(3f))
 
                 // angry eyebrows, a triangle each
@@ -448,7 +455,7 @@ fun GameScreen(tilt: MutableState<Float>, sensitivity: Float, difficulty: String
                 drawCircle(red, radius = 5f, center = Offset(yetiX + 10f, yetiY - 64f), style = Stroke(2.5f))
 
                 // mouth - red lips with four yellow teeth on the top and four on the bottom
-                drawOval(Color.White, Offset(yetiX - 16f, yetiY - 57f), Size(32f, 16f))
+                drawOval(Snow, Offset(yetiX - 16f, yetiY - 57f), Size(32f, 16f))
                 for (toothX in listOf(-11f, -5f, 1f, 7f)) {
                     val topTooth = Path()
                     topTooth.moveTo(yetiX + toothX - 2.5f, yetiY - 55f)
