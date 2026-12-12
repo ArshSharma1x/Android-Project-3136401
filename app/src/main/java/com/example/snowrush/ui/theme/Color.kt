@@ -11,6 +11,8 @@ val Snow = Color(0xFFFFFFFF)          // the slope in the game
 val TreeGreen = Color(0xFF2E7D32)
 val TrunkBrown = Color(0xFF795548)
 val TrackEdge = Color(0xFFC9DCEE)     // the lines down each side of the track
+val GateYellow = Color(0xFFFDD835)    // gates step on the how to play screen
+val RampOrange = Color(0xFFFB8C00)    // ramps step on the how to play screen
 
 // the yeti from my figma design
 val YetiOutline = Color(0xFF000000)

@@ -37,7 +37,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -163,8 +162,8 @@ fun SettingsScreen(tilt: MutableState<Float>) {
                     .padding(4.dp)
             ) {
                 for (option in listOf("Easy", "Normal", "Hard")) {
-                    // blue background and white text for the selected one only
-                    var background = Color.Transparent
+                    // the others match the grey row behind them, only the selected one is blue with white text
+                    var background = MaterialTheme.colorScheme.surfaceVariant
                     var textColour = MaterialTheme.colorScheme.onSurfaceVariant
                     if (difficulty.value == option) {
                         background = MaterialTheme.colorScheme.primary
