@@ -17,11 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,8 +50,6 @@ class HowToPlayActivity : ComponentActivity() {
     }
 }
 
-// opt in is needed for TopAppBar
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HowToPlayScreen() {
     val context = LocalContext.current
@@ -64,17 +60,14 @@ fun HowToPlayScreen() {
     val orange = RampOrange
     val red = DangerRed
 
-    // same layout as the home screen, title goes in the top bar
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.title_how_to_play)) })
-        }
-    ) { innerPadding ->
+    // no top bar, a big title instead like the home and results screens
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            ScreenTitle(stringResource(R.string.title_how_to_play))
+
             // one row for each step, the same composable is reused with different text
             HowToPlayStep(1, stringResource(R.string.step_steer_title), stringResource(R.string.step_steer_text), blue)
             HowToPlayStep(2, stringResource(R.string.step_forward_title), stringResource(R.string.step_forward_text), blue)
@@ -91,7 +84,7 @@ fun HowToPlayScreen() {
                 onClick = { (context as Activity).finish() },
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
-                Text(stringResource(R.string.button_got_it), fontSize = 18.sp)
+                Text(stringResource(R.string.button_got_it), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

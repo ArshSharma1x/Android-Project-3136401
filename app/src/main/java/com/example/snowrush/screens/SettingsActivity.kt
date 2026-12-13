@@ -23,14 +23,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -95,8 +93,6 @@ class SettingsActivity : ComponentActivity(), SensorEventListener {
     }
 }
 
-// opt in is needed for TopAppBar
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(tilt: MutableState<Float>) {
     val context = LocalContext.current
@@ -111,16 +107,13 @@ fun SettingsScreen(tilt: MutableState<Float>) {
     // difficulty starts from the saved choice, or Normal if nothing has been saved yet
     val difficulty = remember { mutableStateOf(prefs.getString("difficulty", "Normal") ?: "Normal") }
 
-    // same layout as the home screen, title goes in the top bar
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.title_settings)) })
-        }
-    ) { innerPadding ->
+    // no top bar, a big title instead like the home and results screens
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(24.dp)
         ) {
+            ScreenTitle(stringResource(R.string.title_settings))
+
             // tilt sensitivity - the slider goes from 0 to 1
             Text(stringResource(R.string.setting_sensitivity), fontWeight = FontWeight.Bold)
             Slider(
