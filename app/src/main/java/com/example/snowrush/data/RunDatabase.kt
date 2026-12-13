@@ -1,4 +1,4 @@
-package com.example.snowrush
+package com.example.snowrush.data
 
 import android.content.Context
 import androidx.room.Database

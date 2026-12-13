@@ -12,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SnowRush">
         <activity
-            android:name=".MainActivity"
+            android:name=".screens.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.SnowRush"
@@ -24,11 +24,11 @@
             </intent-filter>
         </activity>
         <!-- every other screen has to be declared here so we can open it with an intent -->
-        <activity android:name=".GameActivity" android:exported="false" />
-        <activity android:name=".ResultsActivity" android:exported="false" />
-        <activity android:name=".HighScoresActivity" android:exported="false" />
-        <activity android:name=".SettingsActivity" android:exported="false" />
-        <activity android:name=".HowToPlayActivity" android:exported="false" />
+        <activity android:name=".screens.GameActivity" android:exported="false" />
+        <activity android:name=".screens.ResultsActivity" android:exported="false" />
+        <activity android:name=".screens.HighScoresActivity" android:exported="false" />
+        <activity android:name=".screens.SettingsActivity" android:exported="false" />
+        <activity android:name=".screens.HowToPlayActivity" android:exported="false" />
     </application>
 
 </manifest>

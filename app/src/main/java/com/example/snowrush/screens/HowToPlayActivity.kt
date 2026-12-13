@@ -1,4 +1,4 @@
-package com.example.snowrush
+package com.example.snowrush.screens
 
 import android.app.Activity
 import android.os.Bundle
@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -30,6 +31,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.snowrush.R
+import com.example.snowrush.ui.theme.DangerRed
+import com.example.snowrush.ui.theme.GateYellow
+import com.example.snowrush.ui.theme.Navy
+import com.example.snowrush.ui.theme.RampOrange
+import com.example.snowrush.ui.theme.Snow
+import com.example.snowrush.ui.theme.SnowBlue
 import com.example.snowrush.ui.theme.SnowRushTheme
 
 // How to play screen - a numbered list of the controls and what's on the slope
@@ -51,10 +59,10 @@ fun HowToPlayScreen() {
     val context = LocalContext.current
 
     // colours for the numbered circles, taken from the Figma design
-    val blue = Color(0xFF1E88E5)
-    val yellow = Color(0xFFFDD835)
-    val orange = Color(0xFFFB8C00)
-    val red = Color(0xFFE53935)
+    val blue = SnowBlue
+    val yellow = GateYellow
+    val orange = RampOrange
+    val red = DangerRed
 
     // same layout as the home screen, title goes in the top bar
     Scaffold(
@@ -102,9 +110,9 @@ fun HowToPlayStep(number: Int, title: String, description: String, colour: Color
             contentAlignment = Alignment.Center
         ) {
             // white is hard to read on the yellow circle, so that one uses dark text like the design
-            var numberColour = Color.White
-            if (colour == Color(0xFFFDD835)) {
-                numberColour = Color(0xFF1B2A41)
+            var numberColour = Snow
+            if (colour == GateYellow) {
+                numberColour = Navy
             }
             Text(text = number.toString(), color = numberColour, fontWeight = FontWeight.Bold)
         }
@@ -113,7 +121,7 @@ fun HowToPlayStep(number: Int, title: String, description: String, colour: Color
 
         Column {
             Text(text = title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Text(text = description, fontSize = 14.sp, color = Color.Gray)
+            Text(text = description, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

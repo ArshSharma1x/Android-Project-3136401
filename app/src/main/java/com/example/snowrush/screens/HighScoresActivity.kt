@@ -1,4 +1,4 @@
-package com.example.snowrush
+package com.example.snowrush.screens
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -24,12 +24,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.snowrush.R
+import com.example.snowrush.data.Run
+import com.example.snowrush.data.RunDatabase
 import com.example.snowrush.ui.theme.SnowRushTheme
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -79,7 +81,7 @@ fun HighScoresScreen() {
                 // nothing saved yet, so tell the player instead of showing an empty screen
                 Text(
                     text = stringResource(R.string.no_runs_yet),
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 32.dp)
                 )
             } else {
@@ -95,7 +97,7 @@ fun HighScoresScreen() {
                 Text(
                     text = stringResource(R.string.high_scores_hint),
                     fontSize = 12.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -133,7 +135,7 @@ fun HighScoreRow(rank: Int, score: Int, date: String) {
         Column {
             // %,d adds the comma, so 4820 shows as 4,820
             Text(text = "%,d".format(score), fontWeight = FontWeight.Bold, fontSize = 20.sp)
-            Text(text = date, fontSize = 12.sp, color = Color.Gray)
+            Text(text = date, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
