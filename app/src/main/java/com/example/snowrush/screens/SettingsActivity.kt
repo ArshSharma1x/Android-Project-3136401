@@ -23,18 +23,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -43,9 +42,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.snowrush.R
+import com.example.snowrush.data.RunDatabase
 import com.example.snowrush.ui.theme.DangerRed
 import com.example.snowrush.ui.theme.LightRed
 import com.example.snowrush.ui.theme.SnowRushTheme
+import kotlinx.coroutines.launch
 
 // Settings screen - sensitivity, calibration, difficulty and clearing the high scores
 // it listens to the accelerometer too, so the calibrate button knows how the phone is being held
@@ -95,8 +96,6 @@ class SettingsActivity : ComponentActivity(), SensorEventListener {
     }
 }
 
-// opt in is needed for TopAppBar
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(tilt: MutableState<Float>) {
     val context = LocalContext.current
@@ -111,16 +110,16 @@ fun SettingsScreen(tilt: MutableState<Float>) {
     // difficulty starts from the saved choice, or Normal if nothing has been saved yet
     val difficulty = remember { mutableStateOf(prefs.getString("difficulty", "Normal") ?: "Normal") }
 
-    // same layout as the home screen, title goes in the top bar
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.title_settings)) })
-        }
-    ) { innerPadding ->
+    // needed to run the database delete, Room doesn't let it run on the main thread
+    val scope = rememberCoroutineScope()
+
+    // no top bar, a big title instead like the home and results screens
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(24.dp)
         ) {
+            ScreenTitle(stringResource(R.string.title_settings))
+
             // tilt sensitivity - the slider goes from 0 to 1
             Text(stringResource(R.string.setting_sensitivity), fontWeight = FontWeight.Bold)
             Slider(
@@ -193,7 +192,13 @@ fun SettingsScreen(tilt: MutableState<Float>) {
 
             // clear high scores - red so it looks like it deletes something
             Button(
-                onClick = { },
+                onClick = {
+                    scope.launch {
+                        RunDatabase.getDatabase(context).runDao().deleteAll()
+                        // let the player know it worked, the high scores screen will be empty now
+                        Toast.makeText(context, R.string.high_scores_cleared, Toast.LENGTH_SHORT).show()
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = LightRed, contentColor = DangerRed)
             ) {

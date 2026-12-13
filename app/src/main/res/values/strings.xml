@@ -33,20 +33,14 @@
     <string name="tilt_calibrated">Tilt calibrated</string>
 
     <!-- High scores screen -->
-    <string name="high_scores_hint">Swipe a run to delete it</string>
+    <string name="high_scores_cleared">High scores cleared</string>
     <string name="no_runs_yet">No runs yet, play a run to see it here</string>
 
     <!-- How to play screen -->
     <string name="step_steer_title">Tilt left or right</string>
     <string name="step_steer_text">Steer across the slope</string>
-    <string name="step_forward_title">Tilt forward</string>
-    <string name="step_forward_text">Speed up</string>
-    <string name="step_back_title">Tilt back</string>
-    <string name="step_back_text">Slow down and lift for jumps</string>
-    <string name="step_gates_title">Checkpoint gates</string>
-    <string name="step_gates_text">Pass through to keep your streak</string>
-    <string name="step_ramps_title">Ramps</string>
-    <string name="step_ramps_text">Land cleanly for bonus points</string>
-    <string name="step_trees_title">Trees and riders</string>
+    <string name="step_trees_title">Trees</string>
     <string name="step_trees_text">Hitting one ends the run</string>
+    <string name="step_yeti_title">Watch out for the yeti</string>
+    <string name="step_yeti_text">It chases you, don\'t let it catch you</string>
 </resources>

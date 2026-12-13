@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -49,8 +47,6 @@ class HighScoresActivity : ComponentActivity() {
     }
 }
 
-// opt in is needed for TopAppBar
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HighScoresScreen() {
     val context = LocalContext.current
@@ -66,17 +62,14 @@ fun HighScoresScreen() {
     // turns the saved time into a date like "10 Dec 2026"
     val dateFormat = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
 
-    // same layout as the home screen, title goes in the top bar
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.title_high_scores)) })
-        }
-    ) { innerPadding ->
+    // no top bar, a big title instead like the home and results screens
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
+            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            ScreenTitle(stringResource(R.string.title_high_scores))
+
             if (runs.value.isEmpty()) {
                 // nothing saved yet, so tell the player instead of showing an empty screen
                 Text(
@@ -86,19 +79,12 @@ fun HighScoresScreen() {
                 )
             } else {
                 // LazyColumn only draws the rows that are on screen, so it's fine with lots of runs
-                // weight(1f) makes it take up the space above the hint text
-                LazyColumn(modifier = Modifier.weight(1f)) {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
                     // itemsIndexed gives us the position too, so we can show 1st, 2nd, 3rd...
                     itemsIndexed(runs.value) { index, run ->
                         HighScoreRow(index + 1, run.score, dateFormat.format(Date(run.date)))
                     }
                 }
-
-                Text(
-                    text = stringResource(R.string.high_scores_hint),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }
