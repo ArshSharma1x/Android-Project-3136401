@@ -31,12 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.snowrush.R
 import com.example.snowrush.ui.theme.DangerRed
-import com.example.snowrush.ui.theme.GateYellow
-import com.example.snowrush.ui.theme.Navy
-import com.example.snowrush.ui.theme.RampOrange
 import com.example.snowrush.ui.theme.Snow
 import com.example.snowrush.ui.theme.SnowBlue
 import com.example.snowrush.ui.theme.SnowRushTheme
+import com.example.snowrush.ui.theme.TreeGreen
 
 // How to play screen - a numbered list of the controls and what's on the slope
 class HowToPlayActivity : ComponentActivity() {
@@ -56,8 +54,7 @@ fun HowToPlayScreen() {
 
     // colours for the numbered circles, taken from the Figma design
     val blue = SnowBlue
-    val yellow = GateYellow
-    val orange = RampOrange
+    val green = TreeGreen
     val red = DangerRed
 
     // no top bar, a big title instead like the home and results screens
@@ -70,11 +67,8 @@ fun HowToPlayScreen() {
 
             // one row for each step, the same composable is reused with different text
             HowToPlayStep(1, stringResource(R.string.step_steer_title), stringResource(R.string.step_steer_text), blue)
-            HowToPlayStep(2, stringResource(R.string.step_forward_title), stringResource(R.string.step_forward_text), blue)
-            HowToPlayStep(3, stringResource(R.string.step_back_title), stringResource(R.string.step_back_text), blue)
-            HowToPlayStep(4, stringResource(R.string.step_gates_title), stringResource(R.string.step_gates_text), yellow)
-            HowToPlayStep(5, stringResource(R.string.step_ramps_title), stringResource(R.string.step_ramps_text), orange)
-            HowToPlayStep(6, stringResource(R.string.step_trees_title), stringResource(R.string.step_trees_text), red)
+            HowToPlayStep(2, stringResource(R.string.step_trees_title), stringResource(R.string.step_trees_text), green)
+            HowToPlayStep(3, stringResource(R.string.step_yeti_title), stringResource(R.string.step_yeti_text), red)
 
             // pushes the button down to the bottom of the screen
             Spacer(modifier = Modifier.weight(1f))
@@ -102,12 +96,8 @@ fun HowToPlayStep(number: Int, title: String, description: String, colour: Color
             modifier = Modifier.size(40.dp).background(colour, CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            // white is hard to read on the yellow circle, so that one uses dark text like the design
-            var numberColour = Snow
-            if (colour == GateYellow) {
-                numberColour = Navy
-            }
-            Text(text = number.toString(), color = numberColour, fontWeight = FontWeight.Bold)
+            // white number so it shows up on all the circle colours
+            Text(text = number.toString(), color = Snow, fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.width(16.dp))
