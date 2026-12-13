@@ -17,7 +17,7 @@ val YetiOutline = Color(0xFF000000)
 val YetiOutlineDark = Color(0xFFCCCCCC) // light grey so the outline shows up on navy
 val YetiRed = Color(0xFFE53935)         // eyes and lips
 val YetiYellow = Color(0xFFFDD835)      // teeth
-val DangerRed = Color(0xFFE53935)     // clear high scores button text
+val DangerRed = Color(0xFFE53935)     // clear high scores button text and the yeti step in how to play
 val LightRed = Color(0xFFFDECEA)      // clear high scores button background
 
 // lighter versions for dark mode so they still stand out on navy

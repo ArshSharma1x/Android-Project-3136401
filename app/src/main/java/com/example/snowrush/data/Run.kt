@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 // one finished run - each run is a row in the "run" table of the database
 @Entity(tableName = "run")
 data class Run(
-    // room gives every run its own id, so a single run can be found and deleted
+    // room gives every run its own id, so no two rows are the same
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     // when the run happened, in milliseconds like System.currentTimeMillis()
     val date: Long,

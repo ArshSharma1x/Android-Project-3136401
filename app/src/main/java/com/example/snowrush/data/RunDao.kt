@@ -1,7 +1,6 @@
 package com.example.snowrush.data
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 
@@ -20,10 +19,6 @@ interface RunDao {
     // the highest score saved, for the home screen, it's null when there are no runs yet
     @Query("SELECT MAX(score) FROM run")
     suspend fun getBest(): Int?
-
-    // delete one run when it's swiped away
-    @Delete
-    suspend fun delete(run: Run)
 
     // delete every run for the clear high scores button
     @Query("DELETE FROM run")
