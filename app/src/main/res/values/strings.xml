@@ -33,7 +33,7 @@
     <string name="tilt_calibrated">Tilt calibrated</string>
 
     <!-- High scores screen -->
-    <string name="high_scores_hint">Swipe a run to delete it</string>
+    <string name="high_scores_cleared">High scores cleared</string>
     <string name="no_runs_yet">No runs yet, play a run to see it here</string>
 
     <!-- How to play screen -->

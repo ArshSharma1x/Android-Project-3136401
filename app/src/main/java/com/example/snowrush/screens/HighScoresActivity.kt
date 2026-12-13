@@ -79,19 +79,12 @@ fun HighScoresScreen() {
                 )
             } else {
                 // LazyColumn only draws the rows that are on screen, so it's fine with lots of runs
-                // weight(1f) makes it take up the space above the hint text
-                LazyColumn(modifier = Modifier.weight(1f)) {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
                     // itemsIndexed gives us the position too, so we can show 1st, 2nd, 3rd...
                     itemsIndexed(runs.value) { index, run ->
                         HighScoreRow(index + 1, run.score, dateFormat.format(Date(run.date)))
                     }
                 }
-
-                Text(
-                    text = stringResource(R.string.high_scores_hint),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }

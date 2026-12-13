@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -41,9 +42,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.snowrush.R
+import com.example.snowrush.data.RunDatabase
 import com.example.snowrush.ui.theme.DangerRed
 import com.example.snowrush.ui.theme.LightRed
 import com.example.snowrush.ui.theme.SnowRushTheme
+import kotlinx.coroutines.launch
 
 // Settings screen - sensitivity, calibration, difficulty and clearing the high scores
 // it listens to the accelerometer too, so the calibrate button knows how the phone is being held
@@ -106,6 +109,9 @@ fun SettingsScreen(tilt: MutableState<Float>) {
     val sensitivity = remember { mutableStateOf(prefs.getFloat("sensitivity", 0.5f)) }
     // difficulty starts from the saved choice, or Normal if nothing has been saved yet
     val difficulty = remember { mutableStateOf(prefs.getString("difficulty", "Normal") ?: "Normal") }
+
+    // needed to run the database delete, Room doesn't let it run on the main thread
+    val scope = rememberCoroutineScope()
 
     // no top bar, a big title instead like the home and results screens
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -186,7 +192,13 @@ fun SettingsScreen(tilt: MutableState<Float>) {
 
             // clear high scores - red so it looks like it deletes something
             Button(
-                onClick = { },
+                onClick = {
+                    scope.launch {
+                        RunDatabase.getDatabase(context).runDao().deleteAll()
+                        // let the player know it worked, the high scores screen will be empty now
+                        Toast.makeText(context, R.string.high_scores_cleared, Toast.LENGTH_SHORT).show()
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = LightRed, contentColor = DangerRed)
             ) {
